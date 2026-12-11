@@ -26,7 +26,8 @@ public class Resource extends BaseEntity {
     /** Soft delete: resurs se ne briše, nego deaktivira – istorija rezervacija ostaje. */
     @Column(nullable = false)
     private boolean active = true;
-
+    @Column(name = "floor_number")
+    private Integer floorNumber;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
@@ -43,6 +44,8 @@ public class Resource extends BaseEntity {
     public void setCapacity(Integer capacity) { this.capacity = capacity; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public Integer getFloorNumber() { return floorNumber; }
+    public void setFloorNumber(Integer floorNumber) { this.floorNumber = floorNumber; }
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
 }
