@@ -58,7 +58,7 @@ logging:
     level: "%5p [cid:%X{cid:-}]"
   level:
     rs.reservations: INFO
-    # org.hibernate.SQL: DEBUG
+    #org.hibernate.SQL: DEBUG
 
 springdoc:
   swagger-ui:

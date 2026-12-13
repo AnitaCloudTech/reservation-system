@@ -1,27 +1,39 @@
 package rs.reservations.statistics;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import rs.reservations.reservation.ReservationStatus;
 import rs.reservations.reservation.ReservationStatusChangedEvent;
+import rs.reservations.statistics.internal.StatusCounter;
+import rs.reservations.statistics.internal.StatusCounterRepository;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
-/** Broj promena po statusu, čuva se samo u memoriji. */
+/** Brojači promena po statusu – čuvaju se u tabeli reservation_statistics (preživljavaju restart). */
 @Component
 public class ReservationStatistics {
 
-    private final Map<ReservationStatus, AtomicLong> counts = new ConcurrentHashMap<>();
+    private final StatusCounterRepository repository;
 
-    public void record(ReservationStatusChangedEvent event) {
-        counts.computeIfAbsent(event.newStatus(), s -> new AtomicLong()).incrementAndGet();
+    public ReservationStatistics(StatusCounterRepository repository) {
+        this.repository = repository;
     }
 
+    /** Nova transakcija: poziva se posle commit-a rezervacije (AFTER_COMMIT) ili iz RabbitMQ listenera. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void record(ReservationStatusChangedEvent event) {
+        StatusCounter counter = repository.findById(event.newStatus())
+                .orElseGet(() -> new StatusCounter(event.newStatus()));
+        counter.increment();
+        repository.save(counter);
+    }
+
+    @Transactional(readOnly = true)
     public Map<ReservationStatus, Long> snapshot() {
         Map<ReservationStatus, Long> result = new EnumMap<>(ReservationStatus.class);
-        counts.forEach((status, count) -> result.put(status, count.get()));
+        repository.findAll().forEach(c -> result.put(c.getStatus(), c.getTotal()));
         return result;
     }
 }
