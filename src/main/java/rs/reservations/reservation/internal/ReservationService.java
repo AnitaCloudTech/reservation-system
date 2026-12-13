@@ -186,7 +186,18 @@ public class ReservationService {
         return repository.findByResourceIdAndStatusInAndEndTimeAfterOrderByStartTime(
                 resourceId, ReservationStatus.BLOCKING, LocalDateTime.now(clock));
     }
-
+    /**
+     * Vežba 7: aktivni resursi koji su slobodni u CELOM terminu [from, to).
+     * Resurse daje javni API kataloga, a zauzetost proverava naš repozitorijum.
+     */
+    public List<ResourceSummary> availableResources(Long categoryId, LocalDateTime from, LocalDateTime to) {
+        if (!to.isAfter(from)) {
+            throw new BusinessRuleException("Kraj mora biti posle početka");
+        }
+        return catalogApi.findActiveResources(categoryId).stream()
+                .filter(r -> !repository.existsOverlapping(r.id(), from, to, ReservationStatus.BLOCKING))
+                .toList();
+    }
     // ------------------------------------------------------------------ pomoćne
 
     private void validateTerm(LocalDateTime start, LocalDateTime end, LocalDateTime now) {

@@ -1,5 +1,5 @@
 package rs.reservations.reservation.internal;
-
+import rs.reservations.catalog.CatalogApi.ResourceSummary;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -41,6 +41,15 @@ public class ReservationController {
     @Operation(summary = "Moje rezervacije")
     public List<ReservationResponse> mine() {
         return service.findMine();
+    }
+    @GetMapping("/reservations/availability")
+    @Operation(summary = "Slobodni aktivni resursi u terminu",
+            description = "from i to u formatu 2026-12-20T10:00:00; categoryId je opcion")
+    public List<ResourceSummary> availability(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+            @RequestParam(required = false) Long categoryId) {
+        return service.availableResources(categoryId, from, to);
     }
 
     @GetMapping("/reservations/{id}")
