@@ -52,7 +52,7 @@ class ReservationServiceTest {
     void setUp() {
         service = new ReservationService(repository, catalogApi, userApi, events,
                 Mappers.getMapper(ReservationMapper.class),
-                new ReservationProperties(Duration.ofHours(72), 3), clock);
+                new ReservationProperties(Duration.ofHours(72), 3, Duration.ofMinutes(30)), clock);
     }
 
     @Test
@@ -74,6 +74,18 @@ class ReservationServiceTest {
         assertThat(captor.getValue().newStatus()).isEqualTo(ReservationStatus.PENDING);
         assertThat(captor.getValue().previousStatus()).isNull();
         assertThat(captor.getValue().userEmail()).isEqualTo("ana@firma.rs");
+    }
+    @Test
+    void create_rejectsTooShortReservation() {
+        when(userApi.currentUser()).thenReturn(ANA);
+
+        assertThatThrownBy(() -> service.create(
+                new CreateReservationRequest(1L, tomorrow10h, tomorrow10h.plusMinutes(15), null)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("najmanje 30 min");
+
+        verify(repository, never()).save(any());
+        verifyNoInteractions(events);
     }
 
     @Test

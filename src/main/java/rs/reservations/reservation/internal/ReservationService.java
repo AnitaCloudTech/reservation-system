@@ -199,6 +199,10 @@ public class ReservationService {
         if (Duration.between(start, end).compareTo(properties.maxDuration()) > 0) {
             throw new BusinessRuleException("Rezervacija može trajati najviše " + properties.maxDuration().toHours() + " h");
         }
+        if (Duration.between(start, end).compareTo(properties.minDuration()) < 0) {
+            throw new BusinessRuleException("Rezervacija mora trajati najmanje "
+                    + properties.minDuration().toMinutes() + " min");
+        }
     }
 
     private Reservation get(Long id) {
