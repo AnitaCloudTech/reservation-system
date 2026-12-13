@@ -24,7 +24,10 @@ final class ResourceSpecifications {
         return (root, query, cb) -> min == null ? null
                 : cb.greaterThanOrEqualTo(root.get("capacity"), min);
     }
-
+    static Specification<Resource> onFloor(Integer floor) {
+        return (root, query, cb) -> floor == null ? null
+                : cb.equal(root.get("floorNumber"), floor);
+    }
     static Specification<Resource> textContains(String q) {
         return (root, query, cb) -> {
             if (q == null || q.isBlank()) return null;

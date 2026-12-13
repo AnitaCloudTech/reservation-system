@@ -43,9 +43,10 @@ public class CatalogController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Integer minCapacity,
+            @RequestParam(required = false) Integer floor,
             @RequestParam(required = false, defaultValue = "true") Boolean activeOnly,
             @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC) Pageable pageable) {
-        return service.search(q, categoryId, minCapacity, activeOnly, pageable);
+        return service.search(q, categoryId, minCapacity, activeOnly,floor,pageable);
     }
 
     /** Vraća i ETag zaglavlje = verzija reda. Klijent ga šalje nazad kao If-Match pri izmeni. */

@@ -75,9 +75,10 @@ public class CatalogService implements CatalogApi {
     // ---------------------------------------------------------------- resursi
 
     public PageResponse<ResourceResponse> search(String q, Long categoryId, Integer minCapacity,
-                                                 Boolean activeOnly, Pageable pageable) {
+                                                 Boolean activeOnly,  Integer floor,Pageable pageable) {
         Specification<Resource> spec = Specification.allOf(
-                activeOnly(activeOnly), inCategory(categoryId), minCapacity(minCapacity), textContains(q));
+                activeOnly(activeOnly), inCategory(categoryId), minCapacity(minCapacity),onFloor(floor),
+                        textContains(q));
         return PageResponse.of(resourceRepository.findAll(spec, pageable).map(mapper::toResponse));
     }
 
