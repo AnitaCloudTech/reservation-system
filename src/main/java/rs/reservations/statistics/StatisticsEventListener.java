@@ -1,12 +1,14 @@
 package rs.reservations.statistics;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import rs.reservations.reservation.ReservationStatusChangedEvent;
 
-/** Sluša lokalni Spring događaj, tek posle uspešnog commit-a. */
+/** Sluša lokalni Spring događaj, tek posle uspešnog commit-a (kada RabbitMQ nije uključen). */
 @Component
+@Profile("!rabbit")
 public class StatisticsEventListener {
 
     private final ReservationStatistics statistics;
